@@ -25,7 +25,7 @@ versions of the same update for three audiences every release.
 The script supports two AI providers:
 
 - **Claude** - set `ANTHROPIC_API_KEY`, uses the `anthropic` package
-- **Gemini** - set `GEMINI_API_KEY`, uses the `google-genai` package
+- **Gemini** - set `GEMINI_API_KEY`, uses the `google-genai` package (defaults to `gemini-3.6-flash`)
 
 By default (`--provider auto`) it picks whichever key it finds, preferring
 Claude if both are set. You can force one with `--provider claude` or
@@ -50,7 +50,7 @@ python3 generate_release_notes.py sample_tickets.json --provider gemini --out ou
 python3 generate_release_notes.py sample_tickets.json --out output/
 
 # override the model
-python3 generate_release_notes.py sample_tickets.json --provider gemini --model gemini-2.5-pro
+python3 generate_release_notes.py sample_tickets.json --provider gemini --model gemini-3.7-flash
 ```
 
 Outputs land in `output/release_notes_engineering.md`,

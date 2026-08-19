@@ -75,7 +75,7 @@ AUDIENCE_PROMPTS = {
 
 DEFAULT_MODELS = {
     "claude": "claude-sonnet-4-5-20250929",
-    "gemini": "gemini-2.5-flash",
+    "gemini": "gemini-3.6-flash",
 }
 
 
