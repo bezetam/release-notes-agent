@@ -1,0 +1,60 @@
+{
+  "release": "Sprint 24.09 - Video Platform",
+  "release_date": "2026-08-18",
+  "tickets": [
+    {
+      "id": "PLAT-1042",
+      "type": "Feature",
+      "title": "Add multi-region failover for live stream ingest",
+      "summary": "Implemented automatic failover so live ingest points reroute to a healthy region within 15s if the primary region's ingest cluster drops below 90% health checks. Adds a new health-check sidecar per ingest node and a region-weighted DNS layer.",
+      "affected_systems": ["Ingest cluster", "DNS/traffic routing", "Health-check service (new)"],
+      "risk": "Medium - new sidecar adds ~5% CPU overhead per ingest node, monitored in staging for 2 weeks before rollout",
+      "status": "Shipped to 100% of production regions"
+    },
+    {
+      "id": "PLAT-1055",
+      "type": "Bug Fix",
+      "title": "Fix thumbnail generation failing for streams over 4 hours",
+      "summary": "Thumbnail worker was timing out on the frame-extraction step for VOD assets longer than 4 hours due to an unbounded ffmpeg probe. Added a duration cap and switched to keyframe-only extraction for long assets.",
+      "affected_systems": ["Thumbnail worker", "VOD transcode pipeline"],
+      "risk": "Low - isolated to thumbnail generation, no impact to playback",
+      "status": "Shipped"
+    },
+    {
+      "id": "PLAT-1061",
+      "type": "Feature",
+      "title": "Self-serve API key rotation for enterprise customers",
+      "summary": "Enterprise customers can now rotate their API keys from the partner portal without opening a support ticket. Old keys remain valid for a 24-hour grace window to avoid breaking in-flight integrations.",
+      "affected_systems": ["Partner portal", "Auth service"],
+      "risk": "Low - additive feature, old rotation flow (support ticket) still works as fallback",
+      "status": "Shipped, feature-flagged at 25% of enterprise accounts pending full rollout next sprint"
+    },
+    {
+      "id": "PLAT-1048",
+      "type": "Bug Fix",
+      "title": "Fix intermittent audio drift on transcoded HLS streams",
+      "summary": "Root cause was a rounding error in the audio resampler when source frame rate was 29.97fps. Streams would drift out of sync with video by ~200ms after 45+ minutes of playback. Corrected the resampler's timestamp rounding.",
+      "affected_systems": ["Transcode pipeline (audio path)"],
+      "risk": "Medium - touches the shared resampler used by all HLS output profiles, regression-tested against the last 90 days of transcode test fixtures",
+      "status": "Shipped"
+    },
+    {
+      "id": "PLAT-1039",
+      "type": "Infra",
+      "title": "Migrate VOD storage metadata from on-prem MySQL to Aurora",
+      "summary": "Completed phased migration of the VOD metadata store (2.1B rows) from on-prem MySQL to AWS Aurora, run in a dual-write/backfill/cutover pattern over 3 weeks with zero downtime. Reduces metadata query p99 latency from 340ms to 60ms.",
+      "affected_systems": ["VOD metadata store", "Internal admin tools", "Search indexing"],
+      "risk": "High (migration complete, risk window closed) - had a 4-hour rollback plan on standby, not needed",
+      "status": "Migration complete, on-prem cluster decommissioned"
+    },
+    {
+      "id": "PLAT-1067",
+      "type": "Bug Fix",
+      "title": "Fix incorrect view counts for embedded players on Safari",
+      "summary": "Safari's stricter third-party cookie handling was causing duplicate view-count pings from embedded players, inflating counts by 8-12% on Safari traffic. Switched view tracking to a first-party beacon endpoint.",
+      "affected_systems": ["Analytics/view tracking", "Embedded player SDK"],
+      "risk": "Low - tracking-only change, no playback impact; past view counts will not be retroactively corrected",
+      "status": "Shipped"
+    }
+  ]
+}
